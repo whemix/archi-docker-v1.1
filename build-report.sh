@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
 
-if [ ! -d "/tmp/model" ]; then
-  echo "ERROR: DIRECTORY /tmp/model MISSING"
-  echo "    Mount model directory using '-v <path>:/tmp/model'"
+# Exit on error, undefined variables, and pipe failures
+set -euo pipefail
+
+# Trap errors and provide line number
+trap 'echo "ERROR: Script failed at line $LINENO with exit code $?"' ERR
+
+# Configuration via environment variables with defaults
+MODEL_DIR="${MODEL_DIR:-/tmp/model}"
+OUTPUT_DIR="${OUTPUT_DIR:-/tmp/html}"
+REPORT_FORMATS="${REPORT_FORMATS:-pdf,html,rtf,ppt,odt,docx}"
+REPORT_FILENAME="${REPORT_FILENAME:-model-report}"
+REPORT_TITLE="${REPORT_TITLE:-Model Report}"
+
+if [ ! -d "$MODEL_DIR" ]; then
+  echo "ERROR: DIRECTORY $MODEL_DIR MISSING"
+  echo "    Mount model directory using '-v <path>:$MODEL_DIR'"
+  echo "    Or set MODEL_DIR environment variable"
   exit 2
 fi
 
-if [ ! -d "/tmp/html" ]; then
-  echo "ERROR: DIRECTORY /tmp/html MISSING"
-  echo "    Mount HTML output directory using '-v <path>:/tmp/html'"
+if [ ! -d "$OUTPUT_DIR" ]; then
+  echo "ERROR: DIRECTORY $OUTPUT_DIR MISSING"
+  echo "    Mount HTML output directory using '-v <path>:$OUTPUT_DIR'"
+  echo "    Or set OUTPUT_DIR environment variable"
   exit 3
 fi
 
@@ -27,12 +42,12 @@ echo "STARTING ARCHI"
   /opt/Archi/Archi \
     -application com.archimatetool.commandline.app \
     -consoleLog -nosplash --abortOnException \
-    --modelrepository.loadModel "/tmp/model" \
-    --html.createReport "/tmp/html" \
-    --jasper.format "pdf,html,rtf,ppt,odt,docx" \
-    --jasper.filename "model-report" \
-    --jasper.title "Model Report" \
-    --jasper.createReport "/tmp/html"
+    --modelrepository.loadModel "$MODEL_DIR" \
+    --html.createReport "$OUTPUT_DIR" \
+    --jasper.format "$REPORT_FORMATS" \
+    --jasper.filename "$REPORT_FILENAME" \
+    --jasper.title "$REPORT_TITLE" \
+    --jasper.createReport "$OUTPUT_DIR"
 
 echo "EXPORT DONE"
 

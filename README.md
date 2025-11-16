@@ -21,7 +21,7 @@ Credit to [archi-docker](https://github.com/users/dsample/packages/container/pac
 - modified to use Archi v4.9.1 and Co-Archi v0.8.1.202112061132
 
 
-## Insallation
+## Installation
 
 In order to build an HTML report, first you need to set up a repository with a coArchi-based model. This docker image does not provide the visual part of Archi, only a way to build a report, so you should install Archi locally to edit the model.
 
